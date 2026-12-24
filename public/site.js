@@ -8,6 +8,7 @@
   const suave = (v) => { const t = limitar(v); return t * t * (3 - 2 * t); };
 
   const E = { pacote: '1h', data: '', hora: '', jets: 1, nome: '', fone: '', hab: '', obs: '', codigo: Loja.sortear(4), enviado: false };
+  const TOQUE = matchMedia('(hover: hover)').matches ? 'Clique' : 'Toque';
   const total = () => (Loja.pacote(E.pacote)?.preco || 0) * E.jets;
 
   /* ---------- pecinhas ---------- */
@@ -100,31 +101,39 @@
   /* ---------- agendamento ---------- */
   const hoje = () => Loja.agoraRio().data;
   function pintarPacotes() {
-    $('#op-pacote').innerHTML = Loja.ativos().map((p) => `<label class="ficha"><input type="radio" name="pacote" id="p-${esc(p.id)}" value="${esc(p.id)}"${p.id === E.pacote ? ' checked' : ''}><span><b>${esc(p.nome.replace(' minutos', ' min'))}</b><small>${esc(moeda(p.preco))}</small></span></label>`).join('');
+    $('#op-pacote').innerHTML = Loja.ativos().map((p) => `<label class="op"><input type="radio" name="pacote" id="p-${esc(p.id)}" value="${esc(p.id)}"${p.id === E.pacote ? ' checked' : ''}><span>${esc(p.nome)}</span><b>${esc(moeda(p.preco))}</b></label>`).join('');
+  }
+
+  /* Calendário: um mês por vez, de hoje até seis meses pra frente. */
+  let mes = '';
+  const doMes = (d) => d.slice(0, 8) + '01';
+  const outroMes = (d, n) => { const [a, m] = d.split('-').map(Number), t = a * 12 + m - 1 + n; return `${Math.floor(t / 12)}-${String(t % 12 + 1).padStart(2, '0')}-01`; };
+  function diasDoMes(m) {
+    const n = hoje(), fim = Loja.somarDias(n, 180), p = Loja.pacote(E.pacote), r = [];
+    for (let d = m; doMes(d) === m; d = Loja.somarDias(d, 1)) r.push({ d, livre: d >= n && d <= fim && Loja.diaAberto(d) && Loja.horarios(d, p).some((x) => !x.passou && x.livres >= E.jets) });
+    return r;
   }
   function pintarDias() {
-    const trilho = $('#op-data'), onde = trilho.scrollLeft, n = hoje(), am = Loja.somarDias(n, 1);
-    trilho.innerHTML = Loja.dias().map((d) => {
-      const s = Loja.semana(d.data), topo = d.data === n ? 'hoje' : d.data === am ? 'amanhã' : datas.sem(d.data);
-      const cheio = d.aberto && !Loja.horarios(d.data, Loja.pacote(E.pacote)).some((x) => !x.passou && x.livres >= E.jets);
-      return `<label class="ficha${s % 6 ? '' : ' fds'}"><input type="radio" name="data" id="d-${d.data}" value="${d.data}"${d.data === E.data ? ' checked' : ''}${d.aberto && !cheio ? '' : ' disabled'} aria-label="${esc(datas.longa(d.data))}${d.aberto && !cheio ? '' : ', sem horário'}"><span><small>${topo}</small><b>${datas.dia(d.data)}</b><small>${esc(datas.mes(d.data))}</small></span></label>`;
-    }).join('');
-    trilho.scrollLeft = onde; setas();
+    const n = hoje();
+    if (!mes || mes < doMes(n)) { mes = doMes(E.data || n); if (!diasDoMes(mes).some((x) => x.livre)) mes = outroMes(mes, 1); }
+    $('#mes-nome').textContent = datas.mesAno(mes); $('#mes-antes').disabled = mes <= doMes(n); $('#mes-depois').disabled = mes >= doMes(Loja.somarDias(n, 180));
+    // no mês de hoje, as semanas que já passaram não aparecem
+    const lista = diasDoMes(mes).filter((x) => x.d >= Loja.somarDias(n, -Loja.semana(n)));
+    $('#op-data').innerHTML = '<i></i>'.repeat(Loja.semana(lista[0].d)) + lista.map(({ d, livre }) => `<label class="dia"><input type="radio" name="data" id="d-${d}" value="${d}"${d === E.data ? ' checked' : ''}${livre ? '' : ' disabled'} aria-label="${esc(datas.longa(d))}${livre ? '' : ', sem horário'}"><span>${datas.dia(d)}${d === n ? '<small>hoje</small>' : ''}</span></label>`).join('');
   }
-  function setas() { const t = $('#op-data'); $('#dias-antes').disabled = t.scrollLeft < 8; $('#dias-depois').disabled = t.scrollLeft > t.scrollWidth - t.clientWidth - 8; }
-  $('#op-data').addEventListener('scroll', setas, { passive: true });
-  const correr = (s) => { const t = $('#op-data'); t.scrollBy({ left: s * t.clientWidth * .8, behavior: calmo ? 'auto' : 'smooth' }); };
-  $('#dias-antes').addEventListener('click', () => correr(-1)); $('#dias-depois').addEventListener('click', () => correr(1));
+  const virarMes = (n) => { mes = outroMes(mes, n); pintarDias(); };
+  $('#mes-antes').addEventListener('click', () => virarMes(-1)); $('#mes-depois').addEventListener('click', () => virarMes(1));
 
   function pintarHoras() {
-    const c = $('#op-hora'), p = Loja.pacote(E.pacote);
-    if (!E.data) { c.innerHTML = '<p class="vazio">Escolha o dia pra ver os horários.</p>'; return; }
+    const c = $('#op-hora'), p = Loja.pacote(E.pacote), dica = $('#dica-hora');
+    if (!E.data) { dica.textContent = 'Os horários livres aparecem aqui.'; c.innerHTML = '<p class="vazio">Primeiro escolha o dia, no passo 2.</p>'; return; }
     const l = Loja.horarios(E.data, p).filter((x) => !x.passou);
-    c.innerHTML = l.length ? l.map((x) => { const da = x.livres >= E.jets; return `<label class="ficha"><input type="radio" name="hora" id="h-${x.hora.replace(':', '')}" value="${x.hora}"${x.hora === E.hora ? ' checked' : ''}${da ? '' : ' disabled'}><span>${x.hora}${da ? '' : '<small>lotado</small>'}</span></label>`; }).join('') : '<p class="vazio">Não sobrou horário nesse dia. Escolha outro.</p>';
+    dica.textContent = l.length ? `Horários de ${datas.longa(E.data)}. ${TOQUE} em um.` : `Sem horário em ${datas.longa(E.data)}.`;
+    c.innerHTML = l.length ? l.map((x) => { const da = x.livres >= E.jets; return `<label class="op"><input type="radio" name="hora" id="h-${x.hora.replace(':', '')}" value="${x.hora}"${x.hora === E.hora ? ' checked' : ''}${da ? '' : ' disabled'}><span>${x.hora}${da ? '' : '<small>lotado</small>'}</span></label>`; }).join('') : '<p class="vazio">Não sobrou horário nesse dia. Escolha outro.</p>';
   }
   function pintarJets() {
     const mx = Loja.cfg.jets; $('#n-jets').textContent = E.jets; $('#menos').disabled = E.jets <= 1; $('#mais').disabled = E.jets >= mx; $('#max-jets').textContent = mx;
-    $('#jets-nota').textContent = E.jets > 1 ? `${moeda(Loja.pacote(E.pacote)?.preco || 0)} cada` : `Até ${mx} no mesmo horário`;
+    $('#jets-nota').textContent = `Use os botões. Até ${mx} no mesmo horário${E.jets > 1 ? `, ${moeda(Loja.pacote(E.pacote)?.preco || 0)} cada` : ''}.`;
   }
   const pedido = () => { const p = Loja.pacote(E.pacote); return { codigo: E.codigo, pacote: p.id, pacoteNome: p.nome, min: p.min, data: E.data, hora: E.hora, jets: E.jets, nome: E.nome.trim(), fone: E.fone.replace(/\D/g, ''), hab: E.hab, obs: E.obs.trim(), total: total() }; };
   function falta() {
@@ -133,7 +142,13 @@
     if (E.nome.trim().length < 2) return ['g-nome', 'Falta o seu nome.'];
     return null;
   }
+  /* Cada passo mostra se já foi (✓) e qual é o próximo. */
+  function pintarPassos() {
+    let achou = false; const nome = E.nome.trim().length > 1;
+    for (const [id, ok] of [['g-pacote', true], ['g-data', !!E.data], ['g-hora', !!E.hora], ['g-jets', true], ['g-nome', nome]]) { const g = $('#' + id); g.classList.toggle('feito', ok); g.classList.toggle('agora', !ok && !achou); achou ||= !ok; }
+  }
   function pintarBilhete() {
+    pintarPassos();
     const p = Loja.pacote(E.pacote); if (!p) return;
     $('#b-tempo').textContent = p.nome; $('#b-data').textContent = E.data ? datas.curta(E.data) : 'Escolha o dia'; $('#b-hora').textContent = E.hora || 'Escolha a hora'; $('#b-jets').textContent = E.jets;
     rolar($('#b-total'), moeda(total()));
@@ -157,7 +172,13 @@
   function limparFalta() { $$('.falta').forEach((g) => g.classList.remove('falta')); const a = $('#aviso'); if (a.classList.contains('ruim')) { a.classList.remove('ruim'); a.textContent = 'Você não paga nada aqui. O pagamento é combinado no Zap.'; } }
 
   $('#pedido').addEventListener('submit', (e) => e.preventDefault());
-  $('#pedido').addEventListener('change', (e) => { const { name, value } = e.target; if (['pacote', 'data', 'hora', 'hab'].includes(name)) escolher({ [name]: value }); });
+  let dedo = 0; $('#op-data').addEventListener('pointerup', () => (dedo = performance.now()));
+  $('#pedido').addEventListener('change', (e) => {
+    const { name, value } = e.target; if (!['pacote', 'data', 'hora', 'hab'].includes(name)) return;
+    escolher({ [name]: value });
+    // tocou no dia: se os horários ficaram fora da tela, traz pra perto
+    if (name === 'data' && performance.now() - dedo < 700) { const y = $('#g-hora').getBoundingClientRect().top, alvo = innerHeight * .42; if (y > innerHeight * .6) scrollBy({ top: y - alvo, behavior: calmo ? 'auto' : 'smooth' }); }
+  });
   const mascara = (v) => { const d = v.replace(/\D/g, '').slice(0, 11); return d.length < 3 ? d : d.length < 8 ? `(${d.slice(0, 2)}) ${d.slice(2)}` : `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}`; };
   for (const id of ['nome', 'fone', 'obs']) $('#' + id).addEventListener('input', (e) => { if (id === 'fone' && e.inputType !== 'deleteContentBackward') e.target.value = mascara(e.target.value); E[id] = e.target.value; pintarBilhete(); limparFalta(); if (id !== 'obs') Loja.cofre.por('quem', { nome: E.nome, fone: E.fone }); });
   $('#menos').addEventListener('click', () => escolher({ jets: E.jets - 1 })); $('#mais').addEventListener('click', () => escolher({ jets: E.jets + 1 }));
@@ -166,8 +187,8 @@
     const f = falta();
     if (f) {
       e.preventDefault(); const g = $('#' + f[0]), a = $('#aviso'); a.textContent = f[1]; a.classList.add('ruim');
-      g.classList.remove('falta'); g.offsetWidth; g.classList.add('falta');
-      g.scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' }); recado(f[1]);
+      g.firstElementChild.dataset.erro = f[1]; g.classList.remove('falta'); g.offsetWidth; g.classList.add('falta');
+      g.scrollIntoView({ block: 'start', behavior: calmo ? 'auto' : 'smooth' }); recado(f[1]);
       $('input:not(:disabled)', g)?.focus({ preventScroll: true }); return;
     }
     const p = { ...pedido(), site: $('#site-extra').value };
@@ -181,7 +202,7 @@
     M.animate(c, { rotate: [0, 9], y: [0, 260], opacity: [1, 1, 0] }, { duration: .6, ease: [.5, 0, .9, .4] }).then(() => { fim(); M.animate('#enviado', { y: [-24, 0], opacity: [0, 1] }, { type: 'spring', stiffness: 260, damping: 22 }); });
   }
   $('#copiar').addEventListener('click', async () => recado((await copiar(Loja.textoPedido(pedido()))) ? 'Mensagem copiada. Cole na conversa com a Equipe G.' : 'Não consegui copiar. Toque em Abrir de novo.'));
-  $('#outro').addEventListener('click', () => { E.codigo = Loja.sortear(4); mostrarEnviado(false); escolher({ data: '', hora: '' }); $('#g-data').scrollIntoView({ block: 'center', behavior: calmo ? 'auto' : 'smooth' }); });
+  $('#outro').addEventListener('click', () => { E.codigo = Loja.sortear(4); mostrarEnviado(false); escolher({ data: '', hora: '' }); pintarDias(); $('#g-data').scrollIntoView({ block: 'start', behavior: calmo ? 'auto' : 'smooth' }); });
 
   /* ---------- contato ---------- */
   function pintarContato() {
@@ -203,14 +224,10 @@
   }
   addEventListener('scroll', aoRolar, { passive: true });
 
-  /* A foto começa colada no banco e abre até mostrar a fila toda. */
-  function ligarZoom() {
-    const z = $('#zoom'), q = $('.quadro', z), um = $('.fala.um', z), U = .666, V = .56; let k;
-    const medir = () => { const w = q.offsetWidth; if (!w) return; const al = w * 1601 / 2400, vw = z.clientWidth, vh = $('.tela', z).clientHeight, fx = q.offsetLeft + w * U, fy = q.offsetTop + al * V; k = { S: Math.max(vw / 2 / ((1 - U) * w), vw / 2 / (U * w), vh / 2 / (V * al), vh / 2 / ((1 - V) * al)) * 1.03, dx: vw / 2 - fx, dy: vh / 2 - fy }; };
-    const pintar = (p) => { if (!k) return; const e = 1 - suave((p - .10) / .62); q.style.transform = `translate(${(k.dx * e).toFixed(1)}px, ${(k.dy * e).toFixed(1)}px) scale(${(1 + (k.S - 1) * e).toFixed(4)})`; um.style.opacity = limitar(1 - (p - .16) / .16); um.firstElementChild.style.transform = `translateX(${(-p * 90).toFixed(1)}px)`; };
-    q.style.transformOrigin = `${U * 100}% ${V * 100}%`; medir(); let p = 0; pintar(0);
-    M.scroll((v) => { p = v; pintar(v); }, { target: z, offset: ['start start', 'end end'] });
-    addEventListener('resize', () => { medir(); pintar(p); });
+  /* A foto chega perto do banco e abre enquanto passa pela tela. Não prende a rolagem. */
+  function ligarVitrine() {
+    const q = $('#quadro'), img = $('img', q), por = (v) => (img.style.transform = `scale(${(1.34 - .34 * suave(v)).toFixed(4)})`);
+    por(0); M.scroll(por, { target: q, offset: ['start end', 'end 0.6'] });
   }
   /* O jet anda pela onda conforme a pessoa rola. */
   function ligarPercurso() {
@@ -224,7 +241,9 @@
     dia._linha = () => $('#precos').getBoundingClientRect().top - dia.getBoundingClientRect().top + Math.max(0, 30 - scrollY * .3);
     tarde._linha = () => { const t = tarde.getBoundingClientRect(), p = suave((1 - t.top / innerHeight - .30) / .62); return -70 + (t.height + 150) * p; };
     tarde.style.setProperty('--tarde', 1);
-    if (!(await Mar.iniciar([dia, tarde]))) return;
+    const semMar = () => document.documentElement.classList.add('sem-mar');
+    if (!(await Mar.iniciar([dia, tarde]))) { semMar(); return; }
+    addEventListener('mar-parou', semMar);
     const visiveis = new Set();
     const olho = new IntersectionObserver((l) => {
       l.forEach((e) => (e.isIntersecting ? visiveis.add(e.target) : visiveis.delete(e.target)));
@@ -253,9 +272,10 @@
   async function comecar(estado) {
     const quem = Loja.cofre.ler('quem', {}); Object.assign(E, { nome: quem.nome || '', fone: quem.fone || '' }, estado?.E || {});
     $('#nome').value = E.nome; $('#fone').value = E.fone; $('#obs').value = E.obs; $$('[name=hab]').forEach((i) => (i.checked = i.value === E.hab));
+    $$('.dica').forEach((d) => (d.textContent = d.textContent.replace(/^Toque/, TOQUE)));
     pintarTudo(); medirPista(); aoRolar();
     addEventListener('resize', medirPista);
-    if (M && !calmo) { ligarZoom(); ligarPercurso(); }
+    if (M && !calmo) { ligarVitrine(); ligarPercurso(); }
     Loja.mudou(pintarTudo);
     const inicio = Loja.iniciar();
     window.Painel?.preparar(); rota();

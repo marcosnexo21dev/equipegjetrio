@@ -72,6 +72,7 @@ const Loja = (() => {
     sem: (d) => fmt({ weekday: 'short' })(d).replace('.', ''),
     mes: (d) => fmt({ month: 'short' })(d).replace('.', ''),
     mesLongo: fmt({ month: 'long' }),
+    mesAno: fmt({ month: 'long', year: 'numeric' }),
   };
   const min = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
   const hora = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;

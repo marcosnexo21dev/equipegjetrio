@@ -342,7 +342,7 @@ void main(){
       return false;
     }
     inicio = performance.now(); pronto = true;
-    tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); desligar(); pronto = false; document.querySelectorAll('.cena.viva').forEach((c) => c.classList.remove('viva')); });
+    tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); desligar(); pronto = false; document.querySelectorAll('.cena.viva').forEach((c) => c.classList.remove('viva')); dispatchEvent(new Event('mar-parou')); });
     addEventListener('resize', () => { medir(); if (parado) desenhar(4); });
     document.addEventListener('visibilitychange', () => (document.hidden ? desligar() : ligar()));
     return true;

@@ -81,53 +81,60 @@
       <form class="miolo agenda" id="pedido" novalidate autocomplete="on">
         <div class="passos">
           <h2>Marque seu rolê</h2>
-          <p class="apoio">Leva um minuto. No fim, o pedido abre pronto no WhatsApp da Equipe&nbsp;G.</p>
+          <p class="apoio">São 5 passos, sem cadastro. No fim, o pedido abre pronto no WhatsApp da Equipe&nbsp;G.</p>
 
-          <fieldset id="g-pacote">
-            <legend>Tempo</legend>
-            <div class="opcoes tempos" id="op-pacote"></div>
+          <fieldset class="passo" id="g-pacote">
+            <legend>Quanto tempo?</legend>
+            <p class="dica">Toque pra escolher. O preço é por jet.</p>
+            <div class="tempos" id="op-pacote"></div>
           </fieldset>
 
-          <fieldset id="g-data">
-            <legend>Dia</legend>
-            <div class="trilho">
-              <button type="button" class="seta" id="dias-antes" aria-label="Dias anteriores">‹</button>
-              <div class="dias" id="op-data" role="radiogroup" aria-label="Dia do rolê"></div>
-              <button type="button" class="seta" id="dias-depois" aria-label="Próximos dias">›</button>
+          <fieldset class="passo" id="g-data">
+            <legend>Que dia?</legend>
+            <p class="dica">Toque num dia livre, com borda.</p>
+            <div class="calendario">
+              <div class="mes">
+                <button type="button" id="mes-antes" aria-label="Mês anterior">‹</button>
+                <strong id="mes-nome" aria-live="polite"></strong>
+                <button type="button" id="mes-depois" aria-label="Próximo mês">›</button>
+              </div>
+              <div class="semana" aria-hidden="true"><span>dom</span><span>seg</span><span>ter</span><span>qua</span><span>qui</span><span>sex</span><span>sáb</span></div>
+              <div class="grade" id="op-data" role="radiogroup" aria-label="Dia do rolê"></div>
             </div>
           </fieldset>
 
-          <fieldset id="g-hora">
-            <legend>Hora de sair</legend>
-            <div class="opcoes horas" id="op-hora"></div>
+          <fieldset class="passo" id="g-hora">
+            <legend>Que horas?</legend>
+            <p class="dica" id="dica-hora">Os horários livres aparecem aqui.</p>
+            <div class="horas" id="op-hora"></div>
           </fieldset>
 
-          <fieldset id="g-jets">
-            <legend>Quantos jets</legend>
+          <fieldset class="passo" id="g-jets">
+            <legend>Quantos jets?</legend>
+            <p class="dica" id="jets-nota"></p>
             <div class="contador">
               <button type="button" id="menos" aria-label="Tirar um jet">−</button>
               <output id="n-jets" aria-live="polite">1</output>
               <button type="button" id="mais" aria-label="Pôr mais um jet">+</button>
-              <span class="nota" id="jets-nota"></span>
             </div>
           </fieldset>
 
-          <fieldset id="g-nome" class="dupla">
-            <legend class="so-voz">Quem vai</legend>
-            <label class="campo" for="nome"><span>Seu nome</span><input id="nome" name="name" type="text" autocomplete="name" maxlength="60" required></label>
-            <label class="campo" for="fone"><span>Seu WhatsApp (opcional)</span><input id="fone" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(21) 90000-0000"></label>
-          </fieldset>
-
-          <fieldset id="g-hab">
-            <legend>Tem carteira de motonauta?</legend>
-            <div class="opcoes" id="op-hab">
-              <label class="ficha"><input type="radio" name="hab" value="tem"><span>Tenho</span></label>
-              <label class="ficha"><input type="radio" name="hab" value="nao"><span>Não tenho</span></label>
+          <fieldset class="passo" id="g-nome">
+            <legend>Seus dados</legend>
+            <div class="dupla">
+              <label class="campo" for="nome"><span>Seu nome</span><input id="nome" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Digite seu nome" required></label>
+              <label class="campo" for="fone"><span>Seu WhatsApp (opcional)</span><input id="fone" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(21) 90000-0000"></label>
             </div>
-            <p class="nota">Pra pilotar, a Marinha exige. Se não tiver, a gente explica as opções no Zap.</p>
+            <fieldset id="g-hab">
+              <legend>Tem carteira de motonauta?</legend>
+              <div class="sim-nao" id="op-hab">
+                <label class="op"><input type="radio" name="hab" value="tem"><span>Tenho</span></label>
+                <label class="op"><input type="radio" name="hab" value="nao"><span>Não tenho</span></label>
+              </div>
+              <p class="nota">Pra pilotar, a Marinha exige. Se não tiver, a gente explica as opções no Zap.</p>
+            </fieldset>
+            <label class="campo" for="obs"><span>Recado (opcional)</span><textarea id="obs" rows="2" maxlength="300" placeholder="Aniversário, foto, quem vai na garupa"></textarea></label>
           </fieldset>
-
-          <label class="campo" for="obs"><span>Recado (opcional)</span><textarea id="obs" rows="2" maxlength="300" placeholder="Aniversário, foto, quem vai na garupa"></textarea></label>
           <input class="isca" type="text" id="site-extra" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
         </div>
 
@@ -143,7 +150,7 @@
           </div>
           <div class="canhoto">
             <p class="total"><small>Total</small><span class="preco" id="b-total">R$ 800</span></p>
-            <a class="botao escuro" id="enviar" href="#agendar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 11h8M8 14.4h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Mandar no Zap</span></a>
+            <a class="botao escuro" id="enviar" href="#agendar" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 11h8M8 14.4h5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Enviar no WhatsApp</span></a>
             <p class="aviso" id="aviso" role="status" aria-live="polite">Você não paga nada aqui. O pagamento é combinado no Zap.</p>
           </div>
           <div class="enviado" id="enviado" hidden>
@@ -161,18 +168,13 @@
 
     <!-- jets -->
     <section class="jets" id="jets">
-      <div class="zoom" id="zoom">
-       <div class="tela">
-        <figure class="quadro">
-          <img src="img/frota.webp" width="2400" height="1601" alt="Fila de jets Sea-Doo no deque, com um preto de banco bege na frente" loading="lazy">
-        </figure>
-        <h2 class="fala um"><span>Esse banco aqui é o seu</span></h2>
-        <div class="fala dois">
-          <h2>E tem jet pra levar a galera</h2>
-          <p>Leve até <span id="max-jets">6</span> jets no mesmo horário. É só dizer quantos na hora de agendar.</p>
+      <div class="vitrine">
+        <figure class="quadro" id="quadro"><img src="img/frota.webp" width="2400" height="1601" alt="Fila de jets Sea-Doo no deque, com um preto de banco bege na frente" loading="lazy"></figure>
+        <div class="fala">
+          <h2>Esse banco aqui é o seu</h2>
+          <p>E tem jet pra levar a galera: até <span id="max-jets">6</span> no mesmo horário. É só dizer quantos na hora de agendar.</p>
           <a class="botao escuro" href="#agendar"><span>Agendar</span></a>
         </div>
-       </div>
       </div>
       <div class="fotos" id="fotos" tabindex="0" role="region" aria-label="Fotos dos jets">
         <figure><img src="img/foto-fila.webp" width="1300" height="868" alt="Fila de jets com bancos verde-água, vermelho e amarelo" loading="lazy"><figcaption>Adrenalina e diversão</figcaption></figure>

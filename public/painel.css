@@ -79,7 +79,7 @@
 .p-form { display: grid; gap: 20px; }
 .p-form fieldset { padding-top: 6px; }
 .p-form legend { font-weight: 700; margin-bottom: 12px; }
-.campo select { appearance: none; background: var(--espuma) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23081c2b' stroke-width='2.4'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") calc(100% - 16px) 50% no-repeat; padding-right: 40px; }
+.campo select { appearance: none; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23081c2b' stroke-width='2.4'%3E%3Cpath d='M1.5 1.5 7 7l5.5-5.5'/%3E%3C/svg%3E") calc(100% - 16px) 50% no-repeat; padding-right: 40px; }
 .p-calculo { display: grid; gap: 14px; padding: 20px; background: var(--espuma); }
 .p-calculo .campo input { background: #fff; }
 .p-calculo .botao { justify-self: start; margin-left: 6px; }
