@@ -50,7 +50,7 @@ const Loja = (() => {
     try { r = await fetch(`${API}?a=${acao}`, { credentials: 'same-origin', cache: 'no-store', ...op }); }
     catch { throw new Error('Sem conexão. Confira a internet e tente de novo.'); }
     try { j = await r.json(); } catch { const e = new Error('O servidor não respondeu direito. Tente de novo.'); e.semServidor = r.status < 500; throw e; }
-    if (!r.ok || !j.ok) { const e = new Error(j.erro === 'sem-banco' ? 'Falta ligar o armazenamento do site.' : j.erro || 'Não deu certo. Tente de novo.'); e.codigo = r.status; e.semBanco = j.erro === 'sem-banco'; throw e; }
+    if (!r.ok || !j.ok) { const e = new Error(j.erro === 'sem-banco' ? 'Falta ligar o banco do site.' : j.erro || 'Não deu certo. Tente de novo.'); e.codigo = r.status; e.semBanco = j.erro === 'sem-banco'; throw e; }
     return j;
   }
 
@@ -196,7 +196,7 @@ const Loja = (() => {
     async entrar(email, senha, lembrar) {
       await pronto;
       if (modo === 'servidor') { token = (await chamar('entrar', { email, senha, lembrar: !!lembrar })).token; await this.carregar(); return; }
-      if (!ACESSO) throw new Error(motivo === 'banco' ? 'Falta ligar o armazenamento na Vercel: no projeto, abra Storage, crie um Blob privado e publique de novo.' : 'O painel precisa do servidor do site. Confira a hospedagem.');
+      if (!ACESSO) throw new Error(motivo === 'banco' ? 'Falta ligar o banco do painel. Instale o Upstash Redis em vercel.com/marketplace/upstash e conecte no projeto equipegjetrio.' : 'O painel precisa do servidor do site. Confira a hospedagem.');
       const a = cofre.ler('acesso', ACESSO);
       if ((await embaralhar(email, senha, a.sal)) !== a.h) throw new Error('E-mail ou senha não conferem.');
       try { (lembrar ? localStorage : sessionStorage).setItem('eg.dentro', '1'); } catch { /* segue sem lembrar */ }

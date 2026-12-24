@@ -8,10 +8,10 @@ No ar em https://equipegjetrio.vercel.app (painel em `/painel`).
 
 - `public/` é o site: textos, visual, fotos e o painel. Não precisa de montagem.
 - `pages/api/site.js` é o servidor: recebe pedidos, confere horários e cuida do login.
-- `lib/dados.js` guarda tudo num arquivo privado no Vercel Blob (aba Storage do projeto).
+- `lib/dados.js` guarda tudo num banco Upstash Redis (aba Storage do projeto na Vercel).
 - `next.config.mjs` tem os atalhos `/painel` e `/admin` e as proteções do navegador.
 
-Cada envio pra branch `main` publica o site sozinho.
+Pedidos com mais de 2 anos saem do banco sozinhos.
 
 ## Configurações na Vercel
 
@@ -19,7 +19,7 @@ Cada envio pra branch `main` publica o site sozinho.
 | --- | --- |
 | `ADMIN_EMAIL` | e-mail do painel |
 | `ADMIN_SAL`, `ADMIN_HASH` | primeira senha do painel, embaralhada com scrypt |
-| `BLOB_READ_WRITE_TOKEN` ou `BLOB_STORE_ID` | entram sozinhas ao ligar um Blob privado no projeto |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | entram sozinhas ao conectar o Upstash Redis no projeto |
 
 A senha se troca no painel, na aba Site. Se alguém esquecer, é só trocar `ADMIN_SAL` e `ADMIN_HASH` e publicar de novo.
 

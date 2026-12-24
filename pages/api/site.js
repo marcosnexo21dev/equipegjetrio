@@ -3,7 +3,7 @@
  *
  * Recebe os pedidos, cuida do login do painel e entrega preços e horários. Os dados ficam em lib/dados.js.
  * O login inicial vem das variáveis ADMIN_EMAIL, ADMIN_SAL e ADMIN_HASH do projeto; nada de senha no código.
- * Se o armazenamento falhar, o site continua: o pedido abre no WhatsApp do mesmo jeito.
+ * Se o banco falhar, o site continua: o pedido abre no WhatsApp do mesmo jeito.
  */
 import crypto from 'node:crypto';
 import { ETIQUETA, ler, ligado, mudar } from '../../lib/dados';
@@ -32,7 +32,7 @@ const CONFIG_INICIAL = {
   ],
 };
 const DIAS_CONECTADO = 30;
-const PEDIDOS_POR_DIA = 60; // acima disso o pedido vai só pelo Zap, pra ninguém encher o armazenamento de propósito
+const PEDIDOS_POR_DIA = 60; // acima disso o pedido vai só pelo Zap, pra ninguém encher o banco de propósito
 
 class Erro extends Error {
   constructor(codigo, mensagem) { super(mensagem); this.codigo = codigo; }
@@ -70,7 +70,7 @@ function porCookie(req, res, valor, segundos) {
   const seguro = process.env.VERCEL || req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : '';
   res.setHeader('Set-Cookie', `equipeg=${valor}; Path=/; HttpOnly; SameSite=Strict${segundos === null ? '' : `; Max-Age=${segundos}`}${seguro}`);
 }
-/** Confere a assinatura antes de ler qualquer dado, pra cookie falso não gastar armazenamento. */
+/** Confere a assinatura antes de ler qualquer dado, pra cookie falso não gastar leitura. */
 function sessao(req, grava) {
   const [, corpo, selo] = /(?:^|;\s*)equipeg=([\w-]+)\.([\w-]+)/.exec(req.headers.cookie || '') || [];
   if (!corpo || !process.env.ADMIN_HASH || !iguais(selo, assinar(corpo))) throw new Erro(401, 'Entre no painel de novo.');
